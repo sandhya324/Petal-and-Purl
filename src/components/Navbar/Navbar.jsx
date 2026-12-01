@@ -6,7 +6,12 @@ import { assets } from "../../assets/assets";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { RxCross1 } from "react-icons/rx";
 
-const Navbar = ({ setShowLogin, setLoginState, user, setUser }) => {
+import { useAuth } from "../../Context/AuthContext";
+
+
+const Navbar = ({ setShowLogin, setLoginState }) => {
+
+  const { isAuthenticated, logout } = useAuth();
   const [showNav, setShowNav] = useState(false);
 
   const navigate = useNavigate();
@@ -15,7 +20,7 @@ const Navbar = ({ setShowLogin, setLoginState, user, setUser }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
-    setUser(null);
+    logout();
     navigate("/");
   };
 
@@ -88,7 +93,7 @@ const Navbar = ({ setShowLogin, setLoginState, user, setUser }) => {
           </div>
 
           <div className=" text-[#B84F70] font-semibold max-[1116px]:flex max-[1116px]:justify-center max-[1116px]:pt-6">
-            {user ? (
+            {isAuthenticated ? (
               <>
                  <Link to="/user-dashboard"
                 style={{backgroundImage: `url(${assets.wallpaper_2})`}}

@@ -27,6 +27,9 @@ export async function loginUser(email, password) {
         throw new Error(data.message || "Login failed");
     }
 
+    //Store JWT token in local storage
+    localStorage.setItem("token", data.token);
+
     return data;
 }
 

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { loginUser, registerUser } from "../../api";
 
 const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
+  
   const navigate = useNavigate();
 
   const [name, setName] = useState("");

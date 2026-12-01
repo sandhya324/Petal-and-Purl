@@ -2,6 +2,8 @@ import "./App.css";
 import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./Context/CartContext";
+import { WishlistProvider } from "./Context/WishlistContext";
+import { AuthProvider } from "./Context/AuthContext";
 
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -18,7 +20,6 @@ import Reviews from "./pages/Reviews/Reviews";
 import Contact from "./pages/Contact/Contact";
 
 import ProductTest from "./ProductTest";
-import { WishlistProvider } from "./Context/WishlistContext";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import UserDashboard from "./pages/UserDashboard/UserDashboard";
 
@@ -36,47 +37,53 @@ const App = () => {
       <CartProvider>
         <WishlistProvider>
           <BrowserRouter>
-            <Navbar
-              setShowLogin={setShowLogin}
-              setLoginState={setLoginState}
-              user={user}
-              setUser={setUser}
-            />
-
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/collections" element={<Collections />} />
-              <Route path="/product/:id" element={<ProductDetails />} />
-              <Route path="/ourstory" element={<OurStory />} />
-              <Route path="/reviews" element={<Reviews />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/cart" element={<Cart />} />
-
-              {/* Temporary backend connection test */}
-              <Route path="/test-api" element={<ProductTest />} />
-
-              <Route
-                path="/user-dashboard"
-                element={
-                  <ProtectedRoute>
-                    <UserDashboard />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-
-            <Footer />
-            <CartButton />
-            <ScrollTop />
-
-            {showLogin && (
-              <Login
+            <AuthProvider>
+              <Navbar
                 setShowLogin={setShowLogin}
-                currState={loginState}
                 setLoginState={setLoginState}
+                user={user}
                 setUser={setUser}
               />
-            )}
+
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/collections" element={<Collections />} />
+                <Route path="/product/:id" element={<ProductDetails />} />
+                <Route path="/ourstory" element={<OurStory />} />
+                <Route path="/reviews" element={<Reviews />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/cart" element={<Cart />} />
+
+                {/* Temporary backend connection test */}
+                <Route path="/test-api" element={<ProductTest />} />
+
+                <Route
+                  path="/user-dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <UserDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* <Route path="/my-orders"
+              element={<ProtectedRoute><MyOrders /></ProtectedRoute>}
+               /> */}
+              </Routes>
+
+              <Footer />
+              <CartButton />
+              <ScrollTop />
+
+              {showLogin && (
+                <Login
+                  setShowLogin={setShowLogin}
+                  currState={loginState}
+                  setLoginState={setLoginState}
+                  setUser={setUser}
+                />
+              )}
+            </AuthProvider>
           </BrowserRouter>
         </WishlistProvider>
       </CartProvider>
