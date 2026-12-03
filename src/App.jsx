@@ -18,10 +18,12 @@ import Collections from "./pages/Collections/Collections";
 import OurStory from "./pages/OurStory/OurStory";
 import Reviews from "./pages/Reviews/Reviews";
 import Contact from "./pages/Contact/Contact";
+import Profile from "./pages/Profile/Profile";
 
 import ProductTest from "./ProductTest";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import UserDashboard from "./pages/UserDashboard/UserDashboard";
+
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -53,6 +55,7 @@ const App = () => {
                 <Route path="/reviews" element={<Reviews />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/cart" element={<Cart />} />
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
                 {/* Temporary backend connection test */}
                 <Route path="/test-api" element={<ProductTest />} />

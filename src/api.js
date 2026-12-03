@@ -60,6 +60,48 @@ export async function getProductById(id) {
 }
 
 
+
+
+
+// New customer profile API
+
+export async function getProfile() {
+
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        `${API_URL}/api/users/profile`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    const contentType = response.headers.get("content-type");
+
+    if (!contentType || !contentType.includes("application/json")) {
+        throw new Error(
+            "Backend returned HTML instead of JSON. Check API URL and routes."
+        );
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch profile");
+    }
+
+    return data.user;
+}
+
+
+
+
+
+
+
+
 //Customer Registration
 export async function registerUser(name, email, password){
 
