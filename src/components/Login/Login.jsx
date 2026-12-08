@@ -34,8 +34,8 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
         // Clear registration fields
         resetForm();
 
-        // Switch to login
-        setLoginState("login");
+        // Switch to dashboard
+        navigate("/user-dashboard");
 
         return;
       }
@@ -48,7 +48,6 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
       }
 
       // Save authentication details
-      localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       setUser(data.user);

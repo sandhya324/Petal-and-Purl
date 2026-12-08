@@ -128,3 +128,76 @@ export async function registerUser(name, email, password){
 
     return data;
 }
+
+
+
+
+
+//placeOrder()
+
+export const placeOrder = async (orderData) => {
+
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        `${API_URL}/api/orders`,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: JSON.stringify(orderData)
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Failed to place order");
+    }
+
+    return result;
+};
+
+
+
+
+// My orders API
+export async function getMyOrders(token) {
+
+    const response = await fetch(
+        `${API_URL}/api/orders/my-orders`,
+        {
+            method: "GET",
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        }
+    );
+
+    // Check response type
+    const contentType = response.headers.get("content-type");
+
+    if (!contentType || !contentType.includes("application/json")) {
+
+        const text = await response.text();
+
+        console.error("Unexpected response:", text);
+
+        throw new Error(
+            "Backend returned HTML instead of JSON. Check the API route."
+        );
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch orders");
+    }
+
+    return data.orders;
+}

@@ -23,7 +23,13 @@ import Profile from "./pages/Profile/Profile";
 import ProductTest from "./ProductTest";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import UserDashboard from "./pages/UserDashboard/UserDashboard";
+import Checkout from "./components/checkout/Checkout.jsx";
+import ShippingAddress from "./components/checkout/ShippingAddress.jsx";
 
+
+import OrderConfirmation from "./pages/OrderConfirmation/OrderConfirmation.jsx";
+import MyOrders from "./pages/MyOrders/MyOrders.jsx";
+import Wishlist from "./pages/Wishlist/Wishlist.jsx"
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -55,7 +61,40 @@ const App = () => {
                 <Route path="/reviews" element={<Reviews />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/cart" element={<Cart />} />
-                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <Profile />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/shipping-address" element={<ShippingAddress />} />
+
+                <Route
+                  path="/my-orders"
+                  element={
+                    <ProtectedRoute>
+                      <MyOrders />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/wishlist"
+                  element={
+                    <ProtectedRoute>
+                      <Wishlist />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/order-confirmation"
+                  element={<OrderConfirmation />}
+                />
 
                 {/* Temporary backend connection test */}
                 <Route path="/test-api" element={<ProductTest />} />

@@ -1,52 +1,239 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
 import ShippingAddress from "./ShippingAddress.jsx";
+import { placeOrder } from "../../api.js";
 
 function Checkout() {
+  const navigate = useNavigate();
+  const location = useLocation();
 
-    const [shippingAddress, setShippingAddress] = useState(null);
+  // Receive product and quantity from Buy Now
+  const { product, quantity = 1 } = location.state || {};
 
-    const handleAddressContinue = (address) => {
-        setShippingAddress(address);
+  const [shippingAddress, setShippingAddress] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        console.log("Shipping Address:", address);
-    };
-
+  // If no product is selected
+  if (!product) {
     return (
-        <div className="min-h-screen bg-[#FFF8F4] py-10 px-4">
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <h2 className="text-xl font-semibold">
+          No product selected
+        </h2>
 
-            {!shippingAddress ? (
+        <button
+          onClick={() => navigate("/collections")}
+          className="mt-4 px-6 py-3 rounded-full bg-[#C9828F] text-white"
+        >
+          Continue Shopping
+        </button>
+      </div>
+    );
+  }
 
-                <ShippingAddress
-                    onContinue={handleAddressContinue}
-                />
+  // Calculate displayed prices
+  const subtotal = product.price * Number(quantity);
 
-            ) : (
+  // Keep this consistent with the backend shippingFee
+  const shippingFee = 50;
 
-                <div className="max-w-2xl mx-auto bg-white p-6 rounded-xl">
+  const totalAmount = subtotal + shippingFee;
 
-                    <h2 className="text-2xl font-semibold mb-4">
-                        Confirm Your Delivery Address
-                    </h2>
+  // Receive address from ShippingAddress component
+  const handleAddressContinue = (address) => {
+    setShippingAddress(address);
+    setError("");
+  };
 
-                    <p>{shippingAddress.fullName}</p>
-                    <p>{shippingAddress.phone}</p>
-                    <p>{shippingAddress.house}, {shippingAddress.street}</p>
-                    <p>{shippingAddress.city}, {shippingAddress.state}</p>
-                    <p>{shippingAddress.pincode}</p>
+  // Place order
+  const handlePlaceOrder = async () => {
+    if (loading) return;
 
-                    <button
-                        onClick={() => setShippingAddress(null)}
-                        className="mt-5 text-[#9F5B69] underline"
-                    >
-                        Edit Address
-                    </button>
+    if (!shippingAddress) {
+      setError("Please provide your delivery address.");
+      return;
+    }
 
-                </div>
+    try {
+      setLoading(true);
+      setError("");
 
+      // Data sent to backend
+      const orderData = {
+        shippingAddress: {
+          fullName: shippingAddress.fullName,
+          phone: shippingAddress.phone,
+          email: shippingAddress.email,
+          house: shippingAddress.house,
+          street: shippingAddress.street,
+          landmark: shippingAddress.landmark,
+          city: shippingAddress.city,
+          state: shippingAddress.state,
+          pincode: shippingAddress.pincode,
+          addressType: shippingAddress.addressType
+        },
+
+        items: [
+          {
+            productId: product._id,
+            quantity: Number(quantity)
+          }
+        ],
+
+        paymentMethod: "COD"
+      };
+
+      console.log("Sending order:", orderData);
+
+      // Call backend API
+      const result = await placeOrder(orderData);
+
+      console.log("Order response:", result);
+
+      if (!result.success || !result.order) {
+        throw new Error(
+          result.message || "Unable to place your order."
+        );
+      }
+
+      // Navigate to confirmation with saved order
+      navigate("/order-confirmation", {
+        state: {
+          order: result.order
+        },
+        replace: true
+      });
+
+    } catch (err) {
+      console.error("Place order error:", err);
+
+      setError(
+        err.message || "Something went wrong while placing your order."
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F0E2E5] py-10 px-4">
+
+      {!shippingAddress ? (
+
+        // STEP 1: Shipping Address Form
+        <ShippingAddress
+          onContinue={handleAddressContinue}
+        />
+
+      ) : (
+
+        // STEP 2: Confirm Address and Order Summary
+        <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm">
+
+          <h2 className="text-2xl font-semibold mb-4">
+            Confirm Your Delivery Address
+          </h2>
+
+          {/* Delivery Address */}
+          <div className="text-gray-700 leading-7">
+
+            <p>{shippingAddress.fullName}</p>
+
+            <p>{shippingAddress.phone}</p>
+
+            <p>{shippingAddress.email}</p>
+
+            <p>
+              {shippingAddress.house},{" "}
+              {shippingAddress.street}
+            </p>
+
+            {shippingAddress.landmark && (
+              <p>{shippingAddress.landmark}</p>
             )}
 
+            <p>
+              {shippingAddress.city},{" "}
+              {shippingAddress.state}
+            </p>
+
+            <p>{shippingAddress.pincode}</p>
+
+          </div>
+
+          {/* Edit Address */}
+          <button
+            onClick={() => setShippingAddress(null)}
+            className="mt-5 text-[#9F5B69] underline"
+          >
+            Edit Address
+          </button>
+
+          <hr className="my-5" />
+
+          {/* Order Summary */}
+          <h3 className="text-xl font-semibold mb-4">
+            Order Summary
+          </h3>
+
+          <div className="flex justify-between gap-4">
+            <span>
+              {product.name} × {quantity}
+            </span>
+
+            <span>
+              ₹{subtotal}
+            </span>
+          </div>
+
+          <div className="flex justify-between mt-3">
+            <span>Shipping</span>
+
+            <span>
+              ₹{shippingFee}
+            </span>
+          </div>
+
+          <hr className="my-4" />
+
+          {/* Total */}
+          <div className="flex justify-between font-semibold text-lg">
+            <span>Total</span>
+
+            <span className="text-[#9F5B69]">
+              ₹{totalAmount}
+            </span>
+          </div>
+
+          {/* Payment Method */}
+          <p className="mt-4 text-sm text-gray-600">
+            Payment Method: Cash on Delivery
+          </p>
+
+          {/* Error Message */}
+          {error && (
+            <p className="text-red-500 text-sm mt-4">
+              {error}
+            </p>
+          )}
+
+          {/* Place Order Button */}
+          <button
+            onClick={handlePlaceOrder}
+            disabled={loading}
+            className="w-full mt-5 py-3 rounded-full bg-[#B0886A] text-white font-semibold hover:bg-[#9F5B69] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? "Placing Order..." : "Place Order"}
+          </button>
+
         </div>
-    );
+      )}
+
+    </div>
+  );
 }
 
 export default Checkout;

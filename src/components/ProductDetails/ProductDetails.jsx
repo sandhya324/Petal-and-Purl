@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useWishlist } from "../../Context/WishlistContext";
 import { useCart } from "../../Context/CartContext";
@@ -12,6 +13,9 @@ import { GrSecure } from "react-icons/gr";
 import { MdOutlineEco } from "react-icons/md";
 
 const ProductDetails = () => {
+
+  const navigate = useNavigate();
+
   // Get product ID from URL
   const { id } = useParams();
 
@@ -325,6 +329,8 @@ const ProductDetails = () => {
             {/* Buy Now */}
 
             <button
+              onClick={() => navigate("/checkout", { state: { product, quantity } })}
+
               disabled={product.stock === 0}
               className="w-full mt-5 py-3 rounded-full bg-[#B0886A] text-white font-semibold hover:bg-[#9F5B69] disabled:opacity-50"
             >
