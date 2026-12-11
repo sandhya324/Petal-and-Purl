@@ -2,36 +2,45 @@ const API_URL = "http://localhost:5000";
 
 //---------- Login API -----------------
 
+
 export async function loginUser(email, password) {
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/auth/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            }
+        );
 
-    const response = await fetch(
-        `${API_URL}/api/auth/login`,
-        {
-            method: "POST",
+        const data = await response.json();
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+        console.log("Backend response:", data);
+        console.log("HTTP status:", response.status);
 
-            body: JSON.stringify({
-                email,
-                password
-            })
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.error || "Login failed"
+            );
         }
-    );
 
-    
-    const data = await response.json();
+        return data;
 
-    if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+    } catch (error) {
+        console.error("Login API error:", error);
+        throw error;
     }
-
-    //Store JWT token in local storage
-    localStorage.setItem("token", data.token);
-
-    return data;
 }
+
+
+
+
 
 // Get all products
 export async function getProducts() {
@@ -58,7 +67,6 @@ export async function getProductById(id) {
 
     return result.data;
 }
-
 
 
 

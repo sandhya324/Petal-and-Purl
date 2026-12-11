@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { loginUser, registerUser } from "../../api";
 
 const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
-  
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -48,6 +47,7 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
       }
 
       // Save authentication details
+      localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       setUser(data.user);
@@ -60,11 +60,9 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
 
       // Navigate to dashboard
       navigate("/user-dashboard");
-
     } catch (error) {
       console.log("Authentication error:", error);
       setMessage(error.message || "Something went wrong.");
-
     } finally {
       setLoading(false);
     }
@@ -73,7 +71,6 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
   return (
     <div className="fixed inset-0 bg-[#4A3835]/50 flex items-center justify-center z-50">
       <div className="bg-[#F8F5F0] w-fit h-fit rounded-lg shadow-md p-10 mx-auto my-2 left-0 right-0 absolute z-50 max-[824px]:w-80 max-[824px]:p-5">
-
         <button
           onClick={() => {
             resetForm();
@@ -90,11 +87,8 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
         </h1>
 
         <div className="login-container">
-
           <p className="text-[#C9828F] text-lg pb-4 text-center max-[824px]:pb-2">
-            {currState === "login"
-              ? "Welcome back!"
-              : "Create an account"}
+            {currState === "login" ? "Welcome back!" : "Create an account"}
           </p>
 
           <h1 className="text-[#4A3835] text-2xl font-bold mb-4 border-b-2 border-[#BFAEA5] p-2">
@@ -106,7 +100,6 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
             className="login-form flex flex-col"
             autoComplete={currState === "register" ? "off" : "on"}
           >
-
             {currState === "register" && (
               <div className="user-input flex flex-col mb-4">
                 <label htmlFor="name" className="text-[#4A3835]">
@@ -153,9 +146,7 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
                 id="password"
                 name="password"
                 autoComplete={
-                  currState === "register"
-                    ? "new-password"
-                    : "current-password"
+                  currState === "register" ? "new-password" : "current-password"
                 }
                 onChange={(e) => setPassword(e.target.value)}
                 value={password}
@@ -175,13 +166,10 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
                   ? "Login"
                   : "Register"}
             </button>
-
           </form>
 
           {message && (
-            <p className="text-[#9F5B69] text-sm text-center mt-3">
-              {message}
-            </p>
+            <p className="text-[#9F5B69] text-sm text-center mt-3">{message}</p>
           )}
 
           {currState === "register" && (
@@ -194,7 +182,6 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
           )}
 
           <div className="statement py-2 text-[#9F5B69]">
-
             {currState === "login" ? (
               <p>
                 Create a new account?{" "}
@@ -224,7 +211,6 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
                 </span>
               </p>
             )}
-
           </div>
         </div>
       </div>

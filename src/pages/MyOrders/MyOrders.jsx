@@ -1,12 +1,19 @@
-
 import { useEffect, useState } from "react";
 import { getMyOrders } from "../../api";
 import { assets } from "../../assets/assets";
+import { useNavigate } from "react-router-dom";
 
 function MyOrders() {
+  const navigate = useNavigate();
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Navigate to the tracking page for the selected order
+  const handleTrackOrder = (orderId) => {
+    navigate(`/order-tracking/${orderId}`);
+  };
 
   useEffect(() => {
     async function loadOrders() {
@@ -29,6 +36,7 @@ function MyOrders() {
     loadOrders();
   }, []);
 
+  // Loading State
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-[#F8F5F0]">
@@ -39,6 +47,7 @@ function MyOrders() {
     );
   }
 
+  // Error State
   if (error) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-[#F8F5F0] px-4">
@@ -52,6 +61,7 @@ function MyOrders() {
     );
   }
 
+  // Empty Orders State
   if (orders.length === 0) {
     return (
       <div className="min-h-[65vh] bg-[#F8F5F0] flex items-center justify-center px-4 py-12">
@@ -136,10 +146,10 @@ function MyOrders() {
                       className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#F5E3E6] pb-5 last:border-0 last:pb-0"
                     >
 
-                      {/* Original Product Image and Details */}
+                      {/* Product Image and Details */}
                       <div className="flex items-center gap-4">
                         <img
-                          src={assets[item.product.image]}
+                          src={assets[item.product?.image]}
                           alt={item.name}
                           className="w-24 h-24 object-cover rounded-xl border border-[#F5E3E6] bg-[#FFF8F4] shrink-0"
                         />
@@ -169,7 +179,9 @@ function MyOrders() {
               </div>
 
               {/* Order Footer */}
-              <div className="bg-[#FFF8F4] border-t border-[#F5E3E6] px-5 sm:px-8 py-5 flex items-center justify-between">
+              <div className="bg-[#FFF8F4] border-t border-[#F5E3E6] px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+
+                {/* Order Total */}
                 <div>
                   <p className="text-sm text-[#9F5B69]">
                     Order Total
@@ -180,9 +192,15 @@ function MyOrders() {
                   </p>
                 </div>
 
-                <span className="text-[#C9828F] text-3xl">♡</span>
-              </div>
+                {/* Track Order Button */}
+                <button
+                  onClick={() => handleTrackOrder(order._id)}
+                  className="bg-[#C9828F] hover:bg-[#B84F70] text-white px-7 py-3 rounded-full text-sm font-semibold transition-all duration-300 shadow-sm"
+                >
+                  Track Order →
+                </button>
 
+              </div>
             </div>
           ))}
         </div>

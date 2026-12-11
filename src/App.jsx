@@ -28,8 +28,10 @@ import ShippingAddress from "./components/checkout/ShippingAddress.jsx";
 
 
 import OrderConfirmation from "./pages/OrderConfirmation/OrderConfirmation.jsx";
+import OrderTracking from "./pages/OrderTracking/OrderTracking.jsx";
 import MyOrders from "./pages/MyOrders/MyOrders.jsx";
 import Wishlist from "./pages/Wishlist/Wishlist.jsx"
+
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -94,6 +96,11 @@ const App = () => {
                 <Route
                   path="/order-confirmation"
                   element={<OrderConfirmation />}
+                />
+
+                <Route 
+                  path="/order-tracking/:orderId"
+                  element={<OrderTracking />}
                 />
 
                 {/* Temporary backend connection test */}
